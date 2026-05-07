@@ -14,15 +14,10 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', function () {
-    //return view('welcome');
-    //return view('login');
+    // return view('welcome');
+    // return view('login');
     return redirect('/login');
 });
-
-// untuk contoh perusahaan
-use App\Http\Controllers\PerusahaanController;
-Route::resource('perusahaan', PerusahaanController::class);
-Route::get('/perusahaan/destroy/{id}', [PerusahaanController::class,'destroy']);
 
 // contoh route yang mengarah ke konten statis
 Route::get('/selamat', function () {
@@ -35,7 +30,7 @@ Route::get('/utama', function () {
 });
 
 // contoh route tanpa view, hanya controller
-Route::get('/contoh1', [App\Http\Controllers\Contoh1Controller::class,'show']);
+Route::get('/contoh1', [App\Http\Controllers\Contoh1Controller::class,'show'])->middleware('customer');
 
 // contoh route tanpa view, hanya controller dengan membagi layout 
 Route::get('/contoh2', [App\Http\Controllers\Contoh2Controller::class,'show']);
@@ -54,6 +49,20 @@ Route::get('/logout', function () {
     return redirect('/login');
 })->name('logout');
 
+// untuk contoh perusahaan
+use App\Http\Controllers\PerusahaanController;
+Route::resource('perusahaan', PerusahaanController::class);
+Route::get('/perusahaan/destroy/{id}', [PerusahaanController::class,'destroy']);
+
+// untuk contoh ocr
+use App\Http\Controllers\OcrController;
+
+Route::get('/ocr', [OcrController::class, 'index'])->name('ocr.index');
+Route::post('/ocr/process', [OcrController::class, 'process'])->name('ocr.process');
+Route::post('/ocr/store', [OcrController::class, 'store'])->name('ocr.store');
+// Halaman daftar tabel KTP
+Route::get('/ktp/list', [OcrController::class, 'list'])->name('ktp.list');
+
 // untuk ubah password
 Route::get('/ubahpassword', [App\Http\Controllers\AuthController::class, 'ubahpassword'])
     ->middleware('customer')
@@ -62,3 +71,47 @@ Route::post('/prosesubahpassword', [App\Http\Controllers\AuthController::class, 
     ->middleware('customer')
 ;
 // prosesubahpassword
+
+
+// tes notifikasi WA
+Route::get('/tes-wa', [App\Http\Controllers\NotificationController::class, 'kirimNotifikasi']);
+
+
+// contoh sampel sederhana untuk mengetes midtrans
+Route::get('/cekmidtrans', [App\Http\Controllers\CobaMidtransController::class, 'cekmidtrans']);
+
+// contoh menggunakan callback
+use App\Http\Controllers\CobaMidtransController;
+// Route untuk menampilkan halaman tombol bayar & simulasi
+Route::get('/cek-midtrans', [CobaMidtransController::class, 'cekmidtranscallback']);
+
+// penjualan dan pembayaran customer
+Route::post('/tambah', [App\Http\Controllers\KeranjangController::class, 'tambahKeranjang'])->middleware('customer');
+Route::get('/lihatkeranjang', [App\Http\Controllers\KeranjangController::class, 'lihatkeranjang'])->middleware('customer');
+Route::delete('/hapus/{barang_id}', [App\Http\Controllers\KeranjangController::class, 'hapus'])->middleware('customer');
+Route::get('/lihatriwayat', [App\Http\Controllers\KeranjangController::class, 'lihatriwayat'])->middleware('customer');
+// untuk autorefresh pembayaran
+Route::get('/cek_status_pembayaran_pg', [App\Http\Controllers\KeranjangController::class, 'cek_status_pembayaran_pg']);
+
+
+// untuk contoh pdf
+use App\Http\Controllers\PDFController;
+Route::get('/contohpdf', [PDFController::class, 'contohpdf']);
+
+// tes email
+use App\Mail\TesMail;
+
+use Illuminate\Support\Facades\Mail;
+Route::get('/tesemail', function () {
+    Mail::to('toratelu@gmail.com')->send(new TesMail('Farel Prayoga'));
+});
+
+
+// proses pengiriman email
+use App\Http\Controllers\PengirimanEmailController;
+Route::get('/proses_kirim_email_pembayaran', [PengirimanEmailController::class, 'proses_kirim_email_pembayaran']);
+
+// untuk tes apriori
+use App\Http\Controllers\AprioriTestController;
+Route::get('/test-apriori', [AprioriTestController::class, 'test']);
+Route::get('/test-apriori-2', [AprioriTestController::class, 'tes2']);
