@@ -18,6 +18,10 @@ use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
+// tambahan
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Request;
+
 class AdminPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
@@ -41,6 +45,12 @@ class AdminPanelProvider extends PanelProvider
             ->widgets([
                 Widgets\AccountWidget::class,
                 Widgets\FilamentInfoWidget::class,
+                // tambahan untuk dashboardstats
+                \App\Filament\Widgets\DashboardStatCards::class,
+                // tambahan untuk total penjualan bar chart
+                \App\Filament\Widgets\TotalPenjualanChart::class,
+                // tambahan untuk total penjualan per bulan di tahun ini
+                \App\Filament\Widgets\PenjualanPerBulanChart::class,
             ])
             ->middleware([
                 EncryptCookies::class,
